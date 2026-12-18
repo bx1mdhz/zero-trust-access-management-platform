@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{{ p.name }}{% endblock %}{% block content %}
+<h1>{{ p.name }}</h1>
+<p>{{ p.description }} · resource {{ p.resource_name or 'ALL' }} · group {{ p.target_group or 'ALL' }} · max risk {{ p.max_risk }}</p>
+<h2>Edit policy</h2><form class="form" method="post">
+<label>Name<input name="name" value="{{ p.name }}" required></label>
+<label>Resource<select name="resource_id"><option value="">ALL resources</option>{% for r in resources %}<option value="{{ r.id }}" {% if p.resource_id==r.id %}selected{% endif %}>{{ r.name }}</option>{% endfor %}</select></label>
+<label>Target group<input name="target_group" value="{{ p.target_group }}"></label>
+<label>Min device trust<select name="min_trust">{% for t in trust_levels %}<option {% if p.min_trust==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label>Max risk score<input name="max_risk" type="number" min="0" max="100" value="{{ p.max_risk }}"></label>
+<label>Description<input name="description" value="{{ p.description }}"></label>
+<fieldset><legend>Allowed networks</legend>{% for n in networks %}<label><input type="checkbox" name="allowed_networks" value="{{ n }}" {% if n in p.networks_list %}checked{% endif %}> {{ n }}</label>{% endfor %}</fieldset>
+<fieldset><legend>Conditions</legend>
+<label><input type="checkbox" name="require_mfa" {% if p.require_mfa %}checked{% endif %}> Require MFA</label>
+<label><input type="checkbox" name="require_compliant_device" {% if p.require_compliant_device %}checked{% endif %}> Require compliant device</label>
+<label><input type="checkbox" name="enabled" {% if p.enabled %}checked{% endif %}> Enabled</label></fieldset>
+<button>Save</button></form>
+<form method="post" onsubmit="return confirm('Delete this policy?')"><input type="hidden" name="action" value="delete"><button class="danger">Delete policy</button></form>
+{% endblock %}

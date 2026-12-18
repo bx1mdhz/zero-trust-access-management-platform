@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Evaluate access{% endblock %}{% block content %}
+<h1>Evaluate an access attempt</h1>
+<p>Simulates the policy decision. Nothing real is granted.</p>
+{% if result %}<div class="card"><span>Decision</span><strong><span class="badge {{ result.decision }}">{{ result.decision }}</span></strong>
+<em>{{ result.identity }} → {{ result.resource }} · risk {{ result.risk_score }}/100 · network {{ result.network }}</em>
+<ul>{% for reason in result.reasons %}<li>{{ reason }}</li>{% endfor %}</ul></div>{% endif %}
+<form class="form" method="post">
+<label>Identity<select name="identity_id" required>{% for i in identities %}<option value="{{ i.id }}">{{ i.username }} ({{ i.status }})</option>{% endfor %}</select></label>
+<label>Resource<select name="resource_id" required>{% for r in resources %}<option value="{{ r.id }}">{{ r.name }} ({{ r.sensitivity }})</option>{% endfor %}</select></label>
+<label>Device<select name="device_id"><option value="">— no device —</option>{% for d in devices %}<option value="{{ d.id }}">{{ d.name }} ({{ d.trust_level }}, owner {{ d.owner or '—' }})</option>{% endfor %}</select></label>
+<label>Network<select name="network">{% for n in networks %}<option>{{ n }}</option>{% endfor %}</select></label>
+<fieldset><legend>Context</legend>
+<label><input type="checkbox" name="mfa_verified"> MFA already verified</label>
+<label><input type="checkbox" name="create_session"> Record a session if allowed</label></fieldset>
+<button>Evaluate</button></form>
+<h2>Recent evaluations</h2>
+<table><tr><th>When</th><th>User</th><th>Resource</th><th>Device</th><th>Decision</th><th>Risk</th><th>Reasons</th></tr>
+{% for e in evaluations %}<tr><td>{{ e.created_at }}</td><td>{{ e.username or '' }}</td><td>{{ e.resource_name or '' }}</td>
+<td>{{ e.device_name or '' }}</td><td><span class="badge {{ e.decision }}">{{ e.decision }}</span></td><td>{{ e.risk_score }}</td><td>{{ e.reasons }}</td></tr>{% endfor %}</table>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Policies{% endblock %}{% block content %}
+<h1>Access policies</h1>
+<table><tr><th>Policy</th><th>Resource</th><th>Group</th><th>MFA</th><th>Compliant device</th><th>Min trust</th><th>Networks</th><th>Max risk</th><th>Enabled</th></tr>
+{% for p in policies %}<tr><td><a href="{{ url_for('policy_detail', policy_id=p.id) }}">{{ p.name }}</a></td>
+<td>{{ p.resource_name or 'ALL' }}</td><td>{{ p.target_group or 'ALL' }}</td>
+<td>{{ 'yes' if p.require_mfa else 'no' }}</td><td>{{ 'yes' if p.require_compliant_device else 'no' }}</td>
+<td>{{ p.min_trust }}</td><td>{{ p.allowed_networks }}</td><td>{{ p.max_risk }}</td><td>{{ 'yes' if p.enabled else 'no' }}</td></tr>{% endfor %}</table>
+<h2>Add policy</h2><form class="form" method="post">
+<label>Name<input name="name" required></label>
+<label>Resource<select name="resource_id"><option value="">ALL resources</option>{% for r in resources %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></label>
+<label>Target group (department or role, blank = all)<input name="target_group"></label>
+<label>Min device trust<select name="min_trust">{% for t in trust_levels %}<option>{{ t }}</option>{% endfor %}</select></label>
+<label>Max risk score (0-100)<input name="max_risk" type="number" min="0" max="100" value="70"></label>
+<label>Description<input name="description"></label>
+<fieldset><legend>Allowed networks</legend>{% for n in networks %}<label><input type="checkbox" name="allowed_networks" value="{{ n }}" {% if n != 'public' %}checked{% endif %}> {{ n }}</label>{% endfor %}</fieldset>
+<fieldset><legend>Conditions</legend>
+<label><input type="checkbox" name="require_mfa" checked> Require MFA</label>
+<label><input type="checkbox" name="require_compliant_device"> Require compliant device</label>
+<label><input type="checkbox" name="enabled" checked> Enabled</label></fieldset>
+<button>Add policy</button></form>{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block content %}
+<h1>Zero-trust dashboard <small>({{ today }})</small></h1>
+<p>Never trust, always verify: check every identity, device and context before access.</p>
+<div class="cards">
+<div class="card"><span>Identities</span><strong>{{ m.identities }}</strong><em>{{ m.active_identities }} active</em></div>
+<div class="card warn"><span>Without MFA</span><strong>{{ m.no_mfa }}</strong><em>active identities</em></div>
+<div class="card bad"><span>High-risk identities</span><strong>{{ m.high_risk_identities }}</strong></div>
+<div class="card"><span>Devices</span><strong>{{ m.devices }}</strong><em>{{ m.compliant_devices }} compliant</em></div>
+<div class="card bad"><span>Untrusted devices</span><strong>{{ m.untrusted_devices }}</strong></div>
+<div class="card"><span>Resources</span><strong>{{ m.resources }}</strong><em>{{ m.restricted_resources }} restricted</em></div>
+<div class="card ok"><span>Enabled policies</span><strong>{{ m.policies }}</strong></div>
+<div class="card warn"><span>Pending requests</span><strong>{{ m.pending_requests }}</strong></div>
+<div class="card"><span>Active sessions</span><strong>{{ m.active_sessions }}</strong></div>
+<div class="card ok"><span>Allowed</span><strong>{{ m.allowed }}</strong><em>of {{ m.evaluations }} evaluations</em></div>
+<div class="card bad"><span>Denied</span><strong>{{ m.denied }}</strong></div>
+<div class="card warn"><span>Step-up MFA</span><strong>{{ m.step_up }}</strong></div>
+</div>
+<div class="grid"><section><h2>Findings</h2>
+{% if findings %}<ul>{% for f in findings %}<li>{{ f }}</li>{% endfor %}</ul>{% else %}<p>No findings. Load DEMO data or add identities to begin.</p>{% endif %}
+</section><section><h2>Recent evaluations</h2>
+<table><tr><th>User</th><th>Resource</th><th>Decision</th><th>Risk</th></tr>
+{% for e in evaluations %}<tr><td>{{ e.username or '' }}</td><td>{{ e.resource_name or '' }}</td>
+<td><span class="badge {{ e.decision }}">{{ e.decision }}</span></td><td>{{ e.risk_score }}</td></tr>{% endfor %}</table>
+</section></div>
+<h2>Recent activity</h2><ul>{% for a in audit %}<li>{{ a.ts }} — {{ a.action }} {{ a.detail }}</li>{% endfor %}</ul>
+{% endblock %}

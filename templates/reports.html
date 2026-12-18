@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Reports{% endblock %}{% block content %}
+<h1>Reports</h1>
+<p><a href="{{ url_for('report_markdown') }}">Download Markdown report</a></p>
+<p>CSV:
+<a href="{{ url_for('report_csv', name='identities') }}">identities</a> ·
+<a href="{{ url_for('report_csv', name='devices') }}">devices</a> ·
+<a href="{{ url_for('report_csv', name='resources') }}">resources</a> ·
+<a href="{{ url_for('report_csv', name='policies') }}">policies</a> ·
+<a href="{{ url_for('report_csv', name='requests') }}">requests</a> ·
+<a href="{{ url_for('report_csv', name='evaluations') }}">evaluations</a> ·
+<a href="{{ url_for('report_csv', name='sessions') }}">sessions</a></p>
+<pre>{{ report }}</pre>{% endblock %}

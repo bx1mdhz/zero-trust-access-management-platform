@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}{{ d.name }}{% endblock %}{% block content %}
+<h1>{{ d.name }} <span class="badge {{ d.trust_level }}">{{ d.trust_level }}</span></h1>
+<p>Owner {{ d.owner or '—' }} · {{ d.device_type }} · {{ d.os }} · compliant {{ 'yes' if d.compliant else 'no' }} · risk {{ d.risk_score }}/100 · last seen {{ d.last_seen }}</p>
+<h2>Edit device</h2><form class="form" method="post">
+<label>Name<input name="name" value="{{ d.name }}" required></label>
+<label>Owner<select name="identity_id"><option value="">— none —</option>{% for i in identities %}<option value="{{ i.id }}" {% if d.identity_id==i.id %}selected{% endif %}>{{ i.username }}</option>{% endfor %}</select></label>
+<label>Type<select name="device_type">{% for t in device_types %}<option {% if d.device_type==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label>OS<input name="os" value="{{ d.os }}"></label>
+<label>Trust<select name="trust_level">{% for t in trust_levels %}<option {% if d.trust_level==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label>
+<label>Status<select name="status">{% for s in statuses %}<option {% if d.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<fieldset><legend>Compliance checks</legend>
+<label><input type="checkbox" name="disk_encrypted" {% if d.disk_encrypted %}checked{% endif %}> Disk encrypted</label>
+<label><input type="checkbox" name="antivirus" {% if d.antivirus %}checked{% endif %}> Antivirus</label>
+<label><input type="checkbox" name="os_patched" {% if d.os_patched %}checked{% endif %}> OS patched</label></fieldset>
+<button>Save</button></form>
+<form method="post" onsubmit="return confirm('Delete this device?')"><input type="hidden" name="action" value="delete"><button class="danger">Delete device</button></form>
+{% endblock %}

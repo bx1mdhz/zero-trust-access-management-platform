@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}{{ i.username }}{% endblock %}{% block content %}
+<h1>{{ i.username }} <span class="badge {{ i.status }}">{{ i.status }}</span></h1>
+<p>{{ i.full_name }} · {{ i.email }} · {{ i.department }} · {{ i.role }} · MFA {{ 'yes' if i.mfa_enrolled else 'no' }} · risk {{ i.risk_level }} ({{ i.risk_score }}/100)</p>
+<h2>Devices</h2><table><tr><th>Name</th><th>Trust</th><th>Compliant</th><th>Status</th></tr>
+{% for d in devices %}<tr><td><a href="{{ url_for('device_detail', device_id=d.id) }}">{{ d.name }}</a></td>
+<td><span class="badge {{ d.trust_level }}">{{ d.trust_level }}</span></td><td>{{ 'yes' if d.compliant else 'no' }}</td><td>{{ d.status }}</td></tr>{% endfor %}</table>
+<h2>Access requests</h2><table><tr><th>Resource</th><th>Status</th><th>Expires</th></tr>
+{% for r in requests %}<tr><td>{{ r.resource_name }}</td><td><span class="badge {{ r.status }}">{{ r.status }}</span></td><td>{{ r.expires_date }}</td></tr>{% endfor %}</table>
+<h2>Sessions</h2><table><tr><th>Resource</th><th>Network</th><th>Risk</th><th>Status</th></tr>
+{% for s in sessions %}<tr><td>{{ s.resource_name or '' }}</td><td>{{ s.network }}</td><td>{{ s.risk_score }}</td><td>{{ s.status }}</td></tr>{% endfor %}</table>
+<form method="post"><input type="hidden" name="action" value="revoke_sessions"><button>Revoke all active sessions</button></form>
+<h2>Edit identity</h2><form class="form" method="post">
+<label>Username<input name="username" value="{{ i.username }}" required></label>
+<label>Full name<input name="full_name" value="{{ i.full_name }}"></label>
+<label>Email<input name="email" value="{{ i.email }}"></label>
+<label>Department<input name="department" value="{{ i.department }}"></label>
+<label>Role<select name="role">{% for r in roles %}<option {% if i.role==r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+<label>Status<select name="status">{% for s in statuses %}<option {% if i.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+<label>Risk level<select name="risk_level">{% for r in risk_levels %}<option {% if i.risk_level==r %}selected{% endif %}>{{ r }}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="mfa_enrolled" {% if i.mfa_enrolled %}checked{% endif %}> MFA enrolled</label>
+<button>Save</button></form>
+<form method="post" onsubmit="return confirm('Delete this identity?')"><input type="hidden" name="action" value="delete"><button class="danger">Delete identity</button></form>
+{% endblock %}

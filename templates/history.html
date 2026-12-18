@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block title %}History{% endblock %}{% block content %}
+<h1>History / audit log</h1>
+<table><tr><th>When</th><th>Action</th><th>Detail</th></tr>
+{% for a in audit %}<tr><td>{{ a.ts }}</td><td>{{ a.action }}</td><td>{{ a.detail }}</td></tr>{% endfor %}</table>
+<h2>Evaluation history</h2>
+<table><tr><th>When</th><th>User</th><th>Resource</th><th>Decision</th><th>Risk</th><th>Policies</th></tr>
+{% for e in evaluations %}<tr><td>{{ e.created_at }}</td><td>{{ e.username or '' }}</td><td>{{ e.resource_name or '' }}</td>
+<td><span class="badge {{ e.decision }}">{{ e.decision }}</span></td><td>{{ e.risk_score }}</td><td>{{ e.policy_name }}</td></tr>{% endfor %}</table>
+{% endblock %}

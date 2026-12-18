@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Identities{% endblock %}{% block content %}
+<h1>Identities</h1>
+<form class="inline" method="get"><input name="q" placeholder="Search" value="{{ request.args.get('q','') }}">
+<select name="status"><option value="">All statuses</option>{% for s in statuses %}<option {% if request.args.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<button>Filter</button></form>
+<table><tr><th>Username</th><th>Name</th><th>Department</th><th>Role</th><th>Status</th><th>MFA</th><th>Risk</th></tr>
+{% for i in identities %}<tr><td><a href="{{ url_for('identity_detail', identity_id=i.id) }}">{{ i.username }}</a></td>
+<td>{{ i.full_name }}</td><td>{{ i.department }}</td><td>{{ i.role }}</td>
+<td><span class="badge {{ i.status }}">{{ i.status }}</span></td><td>{{ 'yes' if i.mfa_enrolled else 'no' }}</td>
+<td>{{ i.risk_level }} ({{ i.risk_score }})</td></tr>{% endfor %}</table>
+<h2>Add identity</h2><form class="form" method="post">
+<label>Username<input name="username" required></label><label>Full name<input name="full_name"></label>
+<label>Email<input name="email" type="email"></label><label>Department<input name="department"></label>
+<label>Role<select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></label>
+<label>Status<select name="status">{% for s in statuses %}<option>{{ s }}</option>{% endfor %}</select></label>
+<label>Risk level<select name="risk_level">{% for r in risk_levels %}<option>{{ r }}</option>{% endfor %}</select></label>
+<label><input type="checkbox" name="mfa_enrolled"> MFA enrolled</label>
+<button>Add identity</button></form>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Sessions{% endblock %}{% block content %}
+<h1>Sessions</h1>
+<form class="inline" method="get"><select name="status"><option value="">All statuses</option>
+{% for s in statuses %}<option {% if request.args.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button>Filter</button></form>
+<table><tr><th>#</th><th>User</th><th>Resource</th><th>Device</th><th>Network</th><th>Risk</th><th>Status</th><th>Started</th><th>Expires</th><th></th></tr>
+{% for s in sessions %}<tr><td>{{ s.id }}</td><td>{{ s.username or '' }}</td><td>{{ s.resource_name or '' }}</td>
+<td>{{ s.device_name or '' }}</td><td>{{ s.network }}</td><td>{{ s.risk_score }}</td>
+<td><span class="badge {{ s.status }}">{{ s.status }}</span></td><td>{{ s.started_at }}</td><td>{{ s.expires_at }}</td>
+<td>{% if s.status == 'active' %}<form method="post" action="{{ url_for('session_revoke', session_id=s.id) }}"><button class="danger">Revoke</button></form>{% endif %}</td></tr>{% endfor %}</table>
+{% endblock %}

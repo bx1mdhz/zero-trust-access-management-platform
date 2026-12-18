@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}Access requests{% endblock %}{% block content %}
+<h1>Access requests</h1>
+<form class="inline" method="get"><select name="status"><option value="">All statuses</option>
+{% for s in statuses %}<option {% if request.args.get('status')==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select><button>Filter</button></form>
+<table><tr><th>#</th><th>User</th><th>Resource</th><th>Justification</th><th>Days</th><th>Status</th><th>Approver</th><th>Expires</th><th>Decide</th></tr>
+{% for r in requests %}<tr><td>{{ r.id }}</td><td>{{ r.username }}</td><td>{{ r.resource_name }} ({{ r.sensitivity }})</td>
+<td>{{ r.justification }}</td><td>{{ r.duration_days }}</td><td><span class="badge {{ r.status }}">{{ r.status }}</span></td>
+<td>{{ r.approver }}</td><td>{{ r.expires_date }}</td>
+<td>{% if r.status == 'pending' %}
+<form method="post" action="{{ url_for('request_action', request_id=r.id, action='approve') }}" class="inline">
+<input name="approver" placeholder="Approver" required><button>Approve</button></form>
+<form method="post" action="{{ url_for('request_action', request_id=r.id, action='deny') }}" class="inline">
+<input name="approver" placeholder="Approver" required><button class="danger">Deny</button></form>
+{% elif r.status == 'approved' %}
+<form method="post" action="{{ url_for('request_action', request_id=r.id, action='revoke') }}">
+<button class="danger">Revoke</button></form>{% endif %}</td></tr>{% endfor %}</table>
+<h2>New request</h2><form class="form" method="post">
+<label>Identity<select name="identity_id" required>{% for i in identities %}<option value="{{ i.id }}">{{ i.username }}</option>{% endfor %}</select></label>
+<label>Resource<select name="resource_id" required>{% for r in resources %}<option value="{{ r.id }}">{{ r.name }}</option>{% endfor %}</select></label>
+<label>Justification<input name="justification" required></label>
+<label>Duration (days)<input name="duration_days" type="number" min="1" max="365" value="30"></label>
+<button>Request access</button></form>{% endblock %}
